@@ -1,0 +1,7 @@
+{
+  "name": "com.reeltv.app.service",
+  "version": "1.0.0",
+  "description": "Reel TV helper: phone page for adding playlists, playlist/guide fetcher",
+  "main": "service.js",
+  "private": true
+}

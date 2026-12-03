@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0D">
+<title>Reel TV · Add a playlist</title>
+<style>
+:root { --wash: linear-gradient(160deg,#1C1C1E,#0B0B0D); --text:#F5F5F7; --muted:rgba(245,245,247,.66); --faint:rgba(245,245,247,.42);
+  --accent:#E11D48; --accent-text:#FB7185; --accent-soft:rgba(225,29,72,.2); --tint:rgba(255,255,255,.06); --row:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.12); --bad:#F87171; --good:#22C55E; }
+@media (prefers-color-scheme: light) { :root { --wash: linear-gradient(160deg,#F2F2F7,#E5E5EA); --text:#1C1C1E; --muted:rgba(28,28,30,.68); --faint:rgba(28,28,30,.45);
+  --accent-text:#BE123C; --accent-soft:rgba(225,29,72,.12); --tint:rgba(255,255,255,.6); --row:rgba(28,28,30,.06); --line:rgba(28,28,30,.1); --bad:#DC2626; --good:#16A34A; } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { min-height: 100%; background: var(--wash); }
+body { min-height: 100vh; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text);
+  background: radial-gradient(600px 400px at 90% -10%, rgba(225,29,72,.22), transparent 60%), radial-gradient(500px 400px at -10% 110%, rgba(99,102,241,.16), transparent 60%);
+  padding: max(20px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
+.wrap { max-width: 520px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 12px; margin: 6px 0 22px; }
+.logo { width: 44px; height: 44px; border-radius: 13px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 22px; height: 22px; }
+h1 { font-size: 22px; font-weight: 700; } header p { font-size: 14px; color: var(--muted); }
+.card { background: var(--tint); border: 1px solid var(--line); border-radius: 20px; padding: 18px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.seg { display: flex; background: var(--row); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 18px; }
+.seg button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: 15px; }
+.seg button.on { background: var(--accent); color: #fff; }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+input { width: 100%; min-height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--row); color: var(--text); font: inherit; font-size: 16px; padding: 0 14px; outline: none; }
+input:focus { border-color: var(--accent-text); }
+input::placeholder { color: var(--faint); }
+.help { font-size: 13px; color: var(--faint); margin-top: 6px; }
+.go { width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 17px; font-weight: 700; }
+.go:disabled { opacity: .55; }
+.err { color: var(--bad); font-size: 14px; margin-top: 12px; min-height: 20px; }
+.done, .expired { text-align: center; padding: 30px 10px; }
+.done svg, .expired svg { width: 64px; height: 64px; }
+.done h2, .expired h2 { font-size: 22px; margin: 14px 0 6px; } .done p, .expired p { color: var(--muted); }
+.again { margin-top: 20px; background: var(--row); color: var(--text); border: 1px solid var(--line); }
+.hide { display: none; }
+.note { font-size: 12px; color: var(--faint); text-align: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#fff"/></svg></div>
+    <div><h1>Add a playlist</h1><p>It goes straight to Reel TV on your television.</p></div>
+  </header>
+
+  <div class="card" id="formCard">
+    <div class="seg" role="tablist">
+      <button data-t="m3u" type="button">M3U link</button>
+      <button data-t="xtream" type="button">Xtream Codes</button>
+      <button data-t="stalker" type="button">Portal (MAC)</button>
+    </div>
+    <form id="f" autocomplete="off">
+      <label for="name">Name on the TV</label>
+      <input id="name" placeholder="My IPTV" maxlength="60">
+
+      <div data-for="m3u">
+        <label for="url">Playlist link (M3U / M3U8)</label>
+        <input id="url" type="url" inputmode="url" placeholder="http://provider.tv/get.php?username=…" autocapitalize="off" spellcheck="false">
+        <div class="help">Paste the full link your provider gave you.</div>
+        <label for="epg">TV guide link (optional)</label>
+        <input id="epg" type="url" inputmode="url" placeholder="http://provider.tv/xmltv.php or …/epg.xml.gz" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div data-for="xtream">
+        <label for="server">Server address</label>
+        <input id="server" type="url" inputmode="url" placeholder="http://line.provider.tv:8080" autocapitalize="off" spellcheck="false">
+        <label for="user">Username</label>
+        <input id="user" autocapitalize="off" spellcheck="false">
+        <label for="pass">Password</label>
+        <input id="pass" type="password" autocapitalize="off">
+      </div>
+
+      <div data-for="stalker">
+        <label for="portal">Portal address</label>
+        <input id="portal" type="url" inputmode="url" placeholder="http://portal.provider.tv/c/" autocapitalize="off" spellcheck="false">
+        <label for="mac">MAC address</label>
+        <input id="mac" placeholder="00:1A:79:12:34:56" autocapitalize="characters" spellcheck="false" maxlength="17">
+      </div>
+
+      <button class="go" id="go" type="submit">Send to TV</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+  </div>
+
+  <div class="card done hide" id="done">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+    <h2>Sent to your TV</h2>
+    <p>Look at the TV: Reel TV is loading the channels now.<br>You can close this page.</p>
+  </div>
+
+  <div class="card expired hide" id="expired">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>
+    <h2>This code has run out</h2>
+    <p>On the TV open <b>Add playlist</b> again and scan the new QR code.</p>
+  </div>
+
+  <p class="note">Your phone and TV must be on the same Wi-Fi. Nothing is sent to the internet.</p>
+</div>
+<script>
+(function () {
+  var CODE = '__CODE__', type = '__TYPE__';
+  var $ = function (id) { return document.getElementById(id); };
+  if (!CODE) { $('formCard').classList.add('hide'); $('expired').classList.remove('hide'); return; }
+  function setType(t) {
+    type = t;
+    [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    [].forEach.call(document.querySelectorAll('[data-for]'), function (d) { d.classList.toggle('hide', d.getAttribute('data-for') !== t); });
+    $('err').textContent = '';
+  }
+  [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.onclick = function () { setType(b.getAttribute('data-t')); }; });
+  setType(type);
+  $('mac').addEventListener('input', function () {
+    var v = this.value.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 12);
+    this.value = v.replace(/(..)(?=.)/g, '$1:');
+  });
+  $('f').onsubmit = function (e) {
+    e.preventDefault();
+    var body = { type: type, name: $('name').value };
+    if (type === 'm3u') { body.url = $('url').value; body.epg = $('epg').value; }
+    if (type === 'xtream') { body.server = $('server').value; body.user = $('user').value; body.pass = $('pass').value; }
+    if (type === 'stalker') { body.portal = $('portal').value; body.mac = $('mac').value; }
+    $('go').disabled = true; $('go').textContent = 'Sending…'; $('err').textContent = '';
+    var x = new XMLHttpRequest();
+    x.open('POST', '/api/submit?t=' + encodeURIComponent(CODE));
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      var r = {}; try { r = JSON.parse(x.responseText); } catch (er) {}
+      if (x.status === 200) { $('formCard').classList.add('hide'); $('done').classList.remove('hide'); }
+      else if (x.status === 403) { $('formCard').classList.add('hide'); $('expired').classList.remove('hide'); }
+      else { $('err').textContent = r.error || 'Something went wrong. Try again.'; $('go').disabled = false; $('go').textContent = 'Send to TV'; }
+    };
+    x.onerror = function () { $('err').textContent = 'Can’t reach the TV. Is the phone on the same Wi-Fi as the TV?'; $('go').disabled = false; $('go').textContent = 'Send to TV'; };
+    x.send(JSON.stringify(body));
+  };
+})();
+</script>
+</body>
+</html>

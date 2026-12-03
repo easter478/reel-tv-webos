@@ -1,0 +1,7 @@
+{
+  "id": "com.reeltv.app.service",
+  "description": "Reel TV helper service",
+  "services": [
+    { "name": "com.reeltv.app.service", "description": "Reel TV helper service" }
+  ]
+}

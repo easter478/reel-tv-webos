@@ -1,0 +1,16 @@
+{
+  "id": "com.reeltv.app",
+  "version": "1.0.0",
+  "vendor": "Reel",
+  "type": "web",
+  "main": "index.html",
+  "title": "Reel TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0B0B0D",
+  "iconColor": "#E11D48",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": false,
+  "requiredMemory": 400
+}
