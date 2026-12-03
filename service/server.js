@@ -1,4 +1,4 @@
-/* Reel TV helper server. Runs inside the TV (webOS JS service) or on a Mac for testing.
+/* Reel TV helper server. Runs inside the TV (webOS JS service) or on a computer for testing.
  * Plain Node, no packages. Written for old Node too (webOS 22 ships Node 12+): no ?. or ??.
  *
  *  Phone (any device on the same Wi-Fi):

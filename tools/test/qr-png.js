@@ -1,4 +1,4 @@
-// Writes a PNG of a QR code (pure Node, zlib) for checking with qr-check.swift
+// Writes a PNG of a QR code (pure Node, zlib) for checking with a QR reader
 const QR = require('../../app/js/qr.js'), zlib = require('zlib'), fs = require('fs');
 const text = process.argv[2], out = process.argv[3], s = 8;
 const m = QR.matrix(text), n = m.length, q = 4, W = (n + q * 2) * s;

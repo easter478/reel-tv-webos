@@ -29,7 +29,7 @@ IPTV-only version of Reel for LG webOS TVs. Live TV by region, Movies, Series, F
   - `js/sources.js` — M3U parser (EXTINF attrs, EXTGRP, EXTVLCOPT, `|User-Agent=` suffix, relative links, live/movie/series classification, region detection), Xtream client (`player_api.php`), Stalker client (handshake → token, genres, all channels, `create_link`), one `Sources.load()` shape for all three.
   - `js/ui.js` — remote-control focus engine: `Buttons` (spatial navigation between `[data-f]` elements), `VList`/`VGrid` (virtual lists/grids that only draw visible rows, so 50k-channel lists stay fast).
   - `js/app.js` — screens, side panel, player (one `<video>`: small preview in Live TV, full screen otherwise; Xtream live tries `.m3u8` then `.ts`), phone pairing, keys.
-  - `js/qr.js` — own QR encoder (byte mode, level M, versions 1–15). Checked by decoding with macOS's CoreImage QR detector (`tools/test/qr-check.swift`).
+  - `js/qr.js` — own QR encoder (byte mode, level M, versions 1–15). Checked by decoding the generated codes with a standard QR reader.
 - **Helper service** (`service/`): webOS JS service (Node, no npm packages). `service.js` registers `luna://com.reeltv.app.service/start` and keeps itself alive; `server.js` is an HTTP server on port 8686 (next free port if busy):
   - phone side: `GET /add?t=CODE` (phone page `phone.html`), `POST /api/submit?t=CODE`;
   - app side (**127.0.0.1 only**, so the TV can't be used as a proxy by other devices): `/api/info`, `POST /api/pair`, `/api/events` (long-poll for phone submissions), `/proxy?u=` (fetch playlists/APIs without CORS limits, follows redirects, unzips), `POST /api/epg` (streams a big XMLTV guide, keeps only the playlist's channels and −3 h…+14 h).
@@ -40,8 +40,7 @@ IPTV-only version of Reel for LG webOS TVs. Live TV by region, Movies, Series, F
 ```bash
 python3 tools/package-ipk.py
 ```
-Icons: `tools/node/bin/node tools/make-icons.js` (writes `app/icon.png`, `app/largeIcon.png`, `logo-512.png`).
-`tools/node/` is a local Node 22 (downloaded from nodejs.org, not installed system-wide) used for tests; it is not part of the app.
+Icons: `node tools/make-icons.js` (writes `app/icon.png`, `app/largeIcon.png`, `logo-512.png`).
 
 ## Install on an LG TV (webOS)
 
@@ -53,7 +52,7 @@ Download `com.reeltv.app_1.0.0_all.ipk` from the **Releases** page. LG only lets
 2. **On the TV**: open the **LG Content Store**, search **"Developer Mode"**, install it and open it.
 3. Sign in with the developer account, switch **Dev Mode Status** to **On**. The TV restarts.
 4. Open **Developer Mode** again and switch **Key Server** to **On**. Note the TV's **IP address** shown there.
-5. **On a computer** on the same Wi-Fi, install **webOS Dev Manager** (<https://github.com/webosbrew/dev-manager-desktop/releases> — Windows, Mac, Linux).
+5. **On a computer** on the same Wi-Fi, install **webOS Dev Manager** (<https://github.com/webosbrew/dev-manager-desktop/releases>).
 6. In Dev Manager: **Add device** → enter the TV's IP address → it asks for the **passphrase** shown in the Developer Mode app on the TV → connect.
 7. **Apps** tab → **Install** (or drag the `.ipk` in) → pick `com.reeltv.app_1.0.0_all.ipk`.
 8. **Reel TV** is now on the TV's Home bar. Open it and scan the QR code with your phone to add your playlist.
@@ -79,18 +78,17 @@ If the TV's firmware can be rooted, the **Homebrew Channel** installs apps perma
 - The TV needs **internet** to play IPTV streams.
 - Remote: arrows/OK/Back, red = favorite, green = search, yellow = TV guide, blue = next playlist.
 
-## Test on a Mac
+## Test on a computer
 
-Three servers are in `/Users/easter/Claude/.claude/launch.json`:
-- `reel-helper` — `tools/node/bin/node service/server.js` (port 8686, the phone page and proxy)
-- `mock-xtream` — `python3 tools/mock-xtream.py 8767` (fake provider: Xtream API with US/UK/IN/DE/Sports channels, XMLTV, short EPG, VOD/series info; username/password `demo`/`demo`, anything else → wrong login)
-- `reel-app` — static server for `app/` on port 8790
+- `node service/server.js` — the helper (port 8686, the phone page and proxy)
+- `python3 tools/mock-xtream.py 8767` — fake provider: Xtream API with US/UK/IN/DE/Sports channels, XMLTV, short EPG, VOD/series info; username/password `demo`/`demo`, anything else → wrong login
+- any static web server for `app/` (e.g. `python3 -m http.server 8790 -d app`)
 
-Open `http://localhost:8790`. Arrow keys / Enter / Esc, letters r g y b = colour buttons. Plain M3U test: serve the mock's `get.php` output as a `.m3u` file (the mock's own get.php link is turned into Xtream).
+Open `http://localhost:8790`. Arrow keys / Enter / Esc, letters r g y b = colour buttons.
 
 ## Status / tested
 
-Tested on the Mac (2026-12-03) against the mock provider:
+Tested on a computer (2026-12-03) against the mock provider:
 - Phone page → TV: scan link opened, Xtream login sent, TV added and loaded it by itself (16 live, 3 movies, 2 series, guide).
 - Live TV regions, preview playing, side panel, full screen, Back to preview, short-EPG fallback, TV guide grid, favorites via red key, Continue watching / resume, movie details, series seasons/episodes, plain M3U with XMLTV, manual add on the TV, all four themes, encrypted storage survives reload, helper refuses LAN proxy use, validation messages.
 - QR codes decode correctly (41–280 characters).
